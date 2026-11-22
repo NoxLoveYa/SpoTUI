@@ -9236,7 +9236,10 @@ body.spotui-spotify-enabled, body {
 
         const track = normalizeTrackItem(item);
         const album = item.album?.name || item.metadata?.album_title || item.metadata?.album || "";
-        const durationMs = Spicetify.Player.getDuration() || Number(item.duration?.milliseconds) || 0;
+        // Catalog duration first: after a natural track end Player.getDuration() is
+        // the decoded audio length (~2 s short), which makes spolyrc answer with
+        // unsynced text only.
+        const durationMs = Number(item.duration?.milliseconds) || Spicetify.Player.getDuration() || 0;
 
         return {
             uri: item.uri,
