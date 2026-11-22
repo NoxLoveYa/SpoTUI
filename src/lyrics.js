@@ -252,15 +252,23 @@ export async function fetchSpolyrcLyrics(info) {
 }
 
 // Fetch lyrics from all available sources
-// Tries spolyrc first, then Spotify, then lrclib as fallback
+// Tries spolyrc, then Spotify, then lrclib, one at a time. A synced or
+// instrumental result returns at once. A plain (unsynced) result is kept as
+// fallback (the first one wins) while the next source is tried for timings.
 async function resolveTrackLyrics(info) {
-    const spolyrc = await fetchSpolyrcLyrics(info);
-    if (spolyrc) return spolyrc;
-    const spotify = await fetchSpotifyColorLyrics(info.uri);
-    if (spotify) return spotify;
-    const lrclib = await fetchLrclibLyrics(info);
-    if (lrclib) return lrclib;
-    return { lines: [], synced: false, provider: "", instrumental: false, error: "No lyrics found" };
+    let plain = null;
+    const sources = [
+        () => fetchSpolyrcLyrics(info),
+        () => fetchSpotifyColorLyrics(info.uri),
+        () => fetchLrclibLyrics(info),
+    ];
+    for (const fetchSource of sources) {
+        const result = await fetchSource();
+        if (!result) continue;
+        if (result.synced || result.instrumental) return result;
+        plain = plain || result;
+    }
+    return plain || { lines: [], synced: false, provider: "", instrumental: false, error: "No lyrics found" };
 }
 
 // Display empty state message in lyrics panel
