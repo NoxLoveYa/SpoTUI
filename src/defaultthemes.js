@@ -55,7 +55,7 @@ const DATA = {
     reze_cozy: {
         savedAt: 1795824000000,
         settings: {
-            "spotui:posters-theme": "#1b2030",
+            "spotui:posters-theme": "#ecdcd6",
             "spotui:posters-symmetric": "1",
             "spotui:posters-on": "1",
             "spotui:posters-layout": "[{\"u\":\"https://i.pinimg.com/236x/8d/64/11/8d6411b89bae6b1ab31c56e3ec1138f0.jpg\",\"b\":\"noxloveya/posters\",\"slot\":{\"x\":2,\"y\":63,\"w\":12,\"r\":4},\"mult\":0.8},{\"u\":\"https://i.pinimg.com/236x/2c/52/cf/2c52cf5d4f0164b3d9ec934fb061ea60.jpg\",\"b\":\"noxloveya/posters\",\"slot\":{\"x\":86,\"y\":63,\"w\":12,\"r\":-4},\"mult\":0.8},{\"u\":\"https://i.pinimg.com/236x/23/2a/d8/232ad82197a8f10b3b40bb85053419dc.jpg\",\"b\":\"noxloveya/posters\",\"slot\":{\"x\":2,\"y\":44,\"w\":12,\"r\":-2},\"mult\":0.8},{\"u\":\"https://i.pinimg.com/236x/2b/10/35/2b1035bc9c9c0113eeb341d304c39e6b.jpg\",\"b\":\"noxloveya/posters\",\"slot\":{\"x\":86,\"y\":44,\"w\":12,\"r\":2},\"mult\":0.8},{\"u\":\"https://i.pinimg.com/236x/c7/e3/4b/c7e34bd7a5683ffd81ebcc082fb2fc7c.jpg\",\"b\":\"noxloveya/posters\",\"slot\":{\"x\":2,\"y\":23,\"w\":12,\"r\":3},\"mult\":0.8},{\"u\":\"https://i.pinimg.com/236x/78/d3/5e/78d35efb388250dab0263ec8cfe6a2c2.jpg\",\"b\":\"noxloveya/posters\",\"slot\":{\"x\":86,\"y\":23,\"w\":12,\"r\":-3},\"mult\":0.8},{\"u\":\"https://i.pinimg.com/236x/1b/d0/2a/1bd02aca19adb450ff6502eef60b6602.jpg\",\"b\":\"noxloveya/posters\",\"slot\":{\"x\":2,\"y\":2,\"w\":12,\"r\":-4},\"mult\":0.8},{\"u\":\"https://i.pinimg.com/236x/ff/a8/96/ffa89671365de829cee3c88e8734c06c.jpg\",\"b\":\"noxloveya/posters\",\"slot\":{\"x\":86,\"y\":2,\"w\":12,\"r\":3},\"mult\":0.8},{\"u\":\"https://i.pinimg.com/236x/74/8c/fc/748cfc521203921fcc48d00fad2455aa.jpg\",\"b\":\"noxloveya/posters\",\"slot\":{\"x\":20,\"y\":1,\"w\":11,\"r\":2},\"mult\":0.8},{\"u\":\"https://i.pinimg.com/236x/78/e6/2f/78e62f739b42c42a6763fcd42eaab0a9.jpg\",\"b\":\"noxloveya/posters\",\"slot\":{\"x\":69,\"y\":1,\"w\":11,\"r\":-2},\"mult\":0.8}]",
@@ -73,7 +73,7 @@ const DATA = {
             "spotui:lyrics-animation": "on",
             "spotui:wp-fit": "fill",
             "spotui:logo-visible": "on",
-            "spotui:shade": "#ff8fb8",
+            "spotui:shade": "#56c8b0",
         },
     },
 };
