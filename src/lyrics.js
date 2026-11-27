@@ -1,4 +1,5 @@
 import { emitPaneClose } from "./actions.js";
+import { startAsciiPaintLoop } from "./ascii.js";
 import { LRC_STAMP_REGEX, LRC_STAMP_STRIP_REGEX, LYRICS_STORAGE_KEY } from "./constants.js";
 import { closeActivePanel, handleGlobalEsc } from "./panels.js";
 import { normalizeTrackItem } from "./playlists.js";
@@ -614,6 +615,7 @@ export function openLyricsPanel() {
         document.body.classList.add("logo-on");
         document.body.classList.remove("logo-off");
     }
+    startAsciiPaintLoop();
     
     document.addEventListener("keydown", handleGlobalEsc);
     const root = document.getElementById("spotui-lyrics");

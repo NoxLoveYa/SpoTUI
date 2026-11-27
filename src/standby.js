@@ -1,3 +1,4 @@
+import { startAsciiPaintLoop } from "./ascii.js";
 import { app } from "./state.js";
 
 const STANDBY_HTML_URL = "https://raw.githubusercontent.com/SkenSMasteR/spotui-standby/refs/heads/main/index.html";
@@ -74,6 +75,7 @@ function removeOverlay() {
 
 function restoreSpotui() {
     document.body.classList.remove("spotui-standby", "spotui-spotify-enabled", "spotui-tui-hidden");
+    startAsciiPaintLoop();
     const spotifyBtn = document.getElementById("enable-spotify-btn");
     if (spotifyBtn) spotifyBtn.textContent = "Enable Spotify";
     if (swallowKeys) return;

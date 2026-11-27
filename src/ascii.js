@@ -139,11 +139,30 @@ export function startAsciiPaintLoop() {
     const tick = () => {
         // Stop the moment nothing can see the canvas; restart hooks
         // (visibility, logo toggle, TUI re-show, animation on) bring it back.
+        // The heal timer in initAsciiAnimation covers hooks nobody wired.
         if (!animationWanted()) { asciiDraw.raf = 0; return; }
-        paintAsciiCanvas();
+        // A throwing paint must not leave a stale raf id: that made every
+        // later startAsciiPaintLoop() early-return and froze the logo.
+        try { paintAsciiCanvas(); } catch (e) { console.warn("SpoTUI: logo paint failed", e); }
         asciiDraw.raf = requestAnimationFrame(tick);
     };
     asciiDraw.raf = requestAnimationFrame(tick);
+}
+
+// Self-heal, run on a short timer: restart a stalled paint loop and move the
+// canvas into the current #spotui-logo if the old one was replaced.
+function healAsciiLogo() {
+    try {
+        const logo = document.getElementById("spotui-logo");
+        const canvas = asciiDraw.canvas;
+        if (logo && canvas && canvas.parentNode !== logo) {
+            logo.innerHTML = "";
+            logo.appendChild(canvas);
+            layoutAsciiCanvas();
+            pokeAsciiPaint();
+        }
+        startAsciiPaintLoop();
+    } catch (e) { console.warn("SpoTUI: logo heal failed", e); }
 }
 
 // Logo paint is only worth running while visible and enabled.
@@ -260,6 +279,7 @@ export function initAsciiAnimation() {
         });
     }
     if (document.fonts?.ready) document.fonts.ready.then(layoutAsciiCanvas);
+    setInterval(healAsciiLogo, 500);
 
     function getRowSpans(rowIdx) {
         return rowSpansCache[rowIdx] || [];
@@ -568,7 +588,11 @@ export function initAsciiAnimation() {
             const shuffled = shuffleArray([...stageFunctions]);
             for (const stageFn of shuffled) {
                 if (!app.asciiEnabled || storageGet(ANIMATION_KEY) === "off") break;
-                await stageFn();
+                // One bad stage must not end the driver for good.
+                try { await stageFn(); } catch (e) {
+                    console.warn("SpoTUI: logo glitch stage failed", e);
+                    try { resetGrid(); } catch (e2) {}
+                }
                 await sleep(700 + Math.random() * 400);
             }
             resetGrid();
@@ -576,5 +600,11 @@ export function initAsciiAnimation() {
         }
     }
 
-    runLoop().catch(console.error);
+    // Outer guard: restart the driver if anything outside a stage throws.
+    (async function supervise() {
+        while (true) {
+            try { await runLoop(); } catch (e) { console.warn("SpoTUI: logo driver restarted", e); }
+            await sleep(500);
+        }
+    })();
 }

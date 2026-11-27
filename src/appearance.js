@@ -586,6 +586,7 @@ export function createControlButtons() {
         applyPlayerBarVisibility();
         applyCustomBarState();
         syncLyricsState();
+        startAsciiPaintLoop();
     });
     backBtn.type = "button";
     document.body.appendChild(backBtn);
