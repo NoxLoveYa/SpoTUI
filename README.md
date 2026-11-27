@@ -98,7 +98,7 @@ Type `help` in the SpoTUI command bar to see a list of available commands.
 | `tui -inputs off` | Reset input colors |
 | `tui -panel -bg <#hex> -border <#hex> -text <#hex>` | Set help/playlist/theme/about panel colors |
 | `tui -panel off` | Reset panel colors |
-| `tui restore [-full]` | Reset SpoTUI's own settings to defaults and reload (keeps history, keybinds, actions, your pin token, approved wallpaper hosts, saved themes and the onboarding and banner flags; `-full` removes every SpoTUI setting stored in Spotify). Only `spotui:*` keys are touched: Spotify's own settings and other extensions' data stay as they are |
+| `tui restore [-full]` | Reset SpoTUI's own settings to defaults and reload (keeps history, keybinds, actions, your pin token, approved wallpaper hosts, saved themes and the onboarding, banner and default-themes flags; `-full` removes every SpoTUI setting stored in Spotify). Only `spotui:*` keys are touched: Spotify's own settings and other extensions' data stay as they are |
 | `playlist` / `list` `<playlist-name>` | Open playlist viewer or play a specific playlist |
 | `add2list` | Add the current song to a playlist |
 | `queue` | View and reorder the play queue |
@@ -251,6 +251,11 @@ tui -t list           # browse saved themes (Enter applies, Del/D fills in the d
 tui -t apply cozy     # restore it, live
 tui -t delete cozy    # forget it
 ```
+
+This build ships `miku_cozy` and `teto_cozy` as default saved themes. Each is
+added to your library once, on first boot; delete one and it stays deleted,
+and a theme you already saved under that name is never overwritten. A brand-new
+install starts out as `miku_cozy`; an existing install keeps its current look.
 
 ## Queue
 

@@ -78,6 +78,8 @@ export const HISTORY_ENTRY_MAX = 500;
 export const ACTIONS_STORAGE_KEY = "spotui:actions";
 export const DISCORD_INVITE_URL = "https://discord.gg/WTzBEKDeKg";
 export const LAUNCHED_KEY = "spotui:launched";
+// App state: names of the default saved themes already seeded into the library.
+export const DEFAULT_THEMES_SEEDED_KEY = "spotui:default-themes-seeded";
 
 // Theme IDs shown in first-boot onboarding
 export const FIRST_BOOT_THEME_IDS = new Set([

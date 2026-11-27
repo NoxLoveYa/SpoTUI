@@ -6,6 +6,7 @@ import { handleKeybindKeydown } from "./keybinds.js";
 import { initDjBridge } from "./dj.js";
 import { initLyricsBridge, openLyricsPanel, waitForPlayerReadyThen } from "./lyrics.js";
 import { isFirstBoot, launchFirstBootIfNeeded } from "./onboarding.js";
+import { seedDefaultThemesOnBoot } from "./saves.js";
 import { initClassMap } from "./smvs.js";
 import { storageGet } from "./storage.js";
 import { getBoardCounts, getPosterImages, isPostersEnabled, maybeAutoshuffle, renderPosters, startRotateTimer } from "./posters.js";
@@ -62,6 +63,11 @@ setTimeout(() => { launchFirstBootIfNeeded().catch(() => {}); }, 2000);
 
 // Existing wallpaper host counts as approved (first run only; never throws).
 migrateWpHosts();
+
+// Shipped default saved themes; on a brand-new install also the starting look.
+// After migrateWpHosts on purpose (a theme never approves a wallpaper host) and
+// before the look-restore below reads storage.
+try { seedDefaultThemesOnBoot(isFirstBoot()); } catch { }
 
 // Restore saved state: lyrics panel, wallpaper, colors, jam session
 try {

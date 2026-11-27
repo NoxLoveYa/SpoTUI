@@ -1,6 +1,7 @@
 import { applyCustomBarState, applyInputButtonsVisibility, applyInputColors, applyLyricColors, applyLyricLineSpacing, applyPanelColors, applyPlayerBarColors, applyPlayerBarVisibility, applyProgressBarColors, applyVisualizerColor, toggleLogo } from "./appearance.js";
 import { resetGrid } from "./ascii.js";
-import { ACTIONS_STORAGE_KEY, ANIMATION_KEY, DEBUG_KEY, HISTORY_KEY, JAM_STATE_KEY, KEYBIND_STORAGE_KEY, LAUNCHED_KEY, LYRICS_STORAGE_KEY, PIN_TOKEN_KEY, SHADE_KEY, UPDATE_BANNER_KEY, VIDEO_MODE_KEY, VISUALIZER_STORAGE_KEY, WP_FIT_KEY, WP_HOSTS_KEY, WP_OPACITY_KEY, WP_POS_KEY, WP_RICH_KEY, WP_URL_KEY } from "./constants.js";
+import { ACTIONS_STORAGE_KEY, ANIMATION_KEY, DEBUG_KEY, DEFAULT_THEMES_SEEDED_KEY, HISTORY_KEY, JAM_STATE_KEY, KEYBIND_STORAGE_KEY, LAUNCHED_KEY, LYRICS_STORAGE_KEY, PIN_TOKEN_KEY, SHADE_KEY, UPDATE_BANNER_KEY, VIDEO_MODE_KEY, VISUALIZER_STORAGE_KEY, WP_FIT_KEY, WP_HOSTS_KEY, WP_OPACITY_KEY, WP_POS_KEY, WP_RICH_KEY, WP_URL_KEY } from "./constants.js";
+import { seedDefaultThemes } from "./defaultthemes.js";
 import { POSTERS_IMGS, POSTERS_LAYOUT, renderPosters, renderSavedLayout, startRotateTimer } from "./posters.js";
 import { applyShade, isValidShade } from "./shade.js";
 import { app } from "./state.js";
@@ -35,15 +36,17 @@ const PERSONAL_KEYS = new Set([HISTORY_KEY, KEYBIND_STORAGE_KEY, ACTIONS_STORAGE
 // App or UI state, not a look either: never snapshotted, never wiped, never
 // restored from an old snapshot (wiping launched re-triggers onboarding,
 // wiping the banner flag resurrects a dismissed banner, a stale jam-state
-// would try to rejoin a dead jam).
-const NEVER_WIPE_KEYS = new Set([LAUNCHED_KEY, UPDATE_BANNER_KEY, JAM_STATE_KEY, DEBUG_KEY, VISUALIZER_STORAGE_KEY, LYRICS_STORAGE_KEY]);
+// would try to rejoin a dead jam, wiping the seeded-defaults list would bring
+// back default themes the user deleted).
+const NEVER_WIPE_KEYS = new Set([LAUNCHED_KEY, UPDATE_BANNER_KEY, DEFAULT_THEMES_SEEDED_KEY, JAM_STATE_KEY, DEBUG_KEY, VISUALIZER_STORAGE_KEY, LYRICS_STORAGE_KEY]);
 
 // What a plain `tui restore` leaves in place: personal config and secrets,
 // the saved-themes library (and its corrupt-blob backup; saved themes are the
-// user's data, not a look) and the launched/banner flags (wiping them would
-// replay onboarding and resurrect a dismissed banner). Everything else
-// spotui:* is a look or transient state and is removed.
-export const RESTORE_KEEP_KEYS = new Set([...PERSONAL_KEYS, SAVES_KEY, SAVES_KEY + ".corrupt", LAUNCHED_KEY, UPDATE_BANNER_KEY]);
+// user's data, not a look) and the launched/banner/seeded-defaults flags
+// (wiping them would replay onboarding, resurrect a dismissed banner and
+// bring back deleted default themes). Everything else spotui:* is a look or
+// transient state and is removed.
+export const RESTORE_KEEP_KEYS = new Set([...PERSONAL_KEYS, SAVES_KEY, SAVES_KEY + ".corrupt", LAUNCHED_KEY, UPDATE_BANNER_KEY, DEFAULT_THEMES_SEEDED_KEY]);
 
 // Only spotui:* keys that are actually a look take part in snapshots. The
 // library itself and its corrupt-blob backup are internal, not a look.
@@ -131,6 +134,16 @@ function snapshotSettings() {
         }
     } catch (e) {}
     return out;
+}
+
+// Boot: seed the shipped default themes into the library (once per name, see
+// defaultthemes.js). On a brand-new install (SpoTUI never launched and no look
+// key stored) the first default also becomes the live look. Call before the
+// boot look-restore reads storage. `firstBoot` is onboarding's isFirstBoot().
+export function seedDefaultThemesOnBoot(firstBoot) {
+    const fresh = Boolean(firstBoot) && Object.keys(snapshotSettings()).length === 0;
+    seedDefaultThemes(SAVES_KEY, fresh);
+    invalidateSavesCache();
 }
 
 // One-line inventory of a snapshot so save/apply toasts show what is
