@@ -136,13 +136,14 @@ function snapshotSettings() {
     return out;
 }
 
-// Boot: seed the shipped default themes into the library (once per name, see
-// defaultthemes.js). On a brand-new install (SpoTUI never launched and no look
+// Boot: seed the shipped default themes into the library (once per name, and
+// refresh unmodified ones when the build ships a newer version, see
+// defaultthemes.js; snapshotSettings lets it see the live look). On a brand-new install (SpoTUI never launched and no look
 // key stored) the first default also becomes the live look. Call before the
 // boot look-restore reads storage. `firstBoot` is onboarding's isFirstBoot().
 export function seedDefaultThemesOnBoot(firstBoot) {
     const fresh = Boolean(firstBoot) && Object.keys(snapshotSettings()).length === 0;
-    seedDefaultThemes(SAVES_KEY, fresh);
+    seedDefaultThemes(SAVES_KEY, fresh, snapshotSettings);
     invalidateSavesCache();
 }
 

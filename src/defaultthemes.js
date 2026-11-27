@@ -1,5 +1,5 @@
 import { DEFAULT_THEMES_SEEDED_KEY } from "./constants.js";
-import { storageGet, storageSet } from "./storage.js";
+import { storageGet, storageRemove, storageSet } from "./storage.js";
 
 // Saved themes this build ships (same shape as the theme-saves blob in
 // saves.js). Seeded into the library once per name, see seedDefaultThemes.
@@ -92,39 +92,109 @@ function copyTheme(t) {
     return { savedAt: t.savedAt, settings: { ...t.settings } };
 }
 
-// Boot-time seeding. Each default theme enters the library at most once:
-// the names already seeded live in DEFAULT_THEMES_SEEDED_KEY, so a theme the
-// user deleted stays deleted, and one the user already has under that name is
-// never overwritten. An unreadable library blob is left alone (saves.js backs
-// it up on first read). `fresh` (never launched, no look keys) additionally
-// writes DEFAULT_LOOK_THEME's look keys so the normal boot restore shows it.
-// Returns true when the library blob changed.
-export function seedDefaultThemes(savesKey, fresh) {
+
+// Deterministic fingerprint of a settings object: FNV-1a 32-bit (hex) over the
+// JSON of its entries sorted by key. null when it is not a plain object.
+export function settingsFingerprint(settings) {
+    if (!settings || typeof settings !== "object" || Array.isArray(settings)) return null;
+    const entries = Object.keys(settings).sort().map((k) => [k, settings[k]]);
+    const s = JSON.stringify(entries);
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h.toString(16).padStart(8, "0");
+}
+
+// The seeded marker is { name: fingerprint of the settings we last wrote or
+// last saw unmodified, or null when the user deleted it }. The legacy form
+// was an array of names: `legacy` lists those names (baselined by the caller).
+function readMarker() {
+    const marker = {};
+    let legacy = null;
+    try {
+        const parsed = JSON.parse(storageGet(DEFAULT_THEMES_SEEDED_KEY) || "{}");
+        if (Array.isArray(parsed)) {
+            legacy = parsed.filter((n) => typeof n === "string");
+        } else if (parsed && typeof parsed === "object") {
+            for (const [n, v] of Object.entries(parsed)) {
+                if (typeof v === "string" || v === null) marker[n] = v;
+            }
+        }
+    } catch (e) {}
+    return { marker, legacy };
+}
+
+// Boot-time seeding. A default theme enters the library once per name: the
+// names already seeded live in DEFAULT_THEMES_SEEDED_KEY, so a theme the user
+// deleted stays deleted, and one the user already has under that name is never
+// overwritten. When a later build changes a shipped default, a library copy
+// that is still the unmodified version we seeded (fingerprint match) is
+// replaced by the new one; an edited or deleted copy is left alone for good.
+// If the live look was exactly that old copy, the new settings go live too.
+// An unreadable library blob is left alone (saves.js backs it up on first
+// read). `fresh` (never launched, no look keys) additionally writes
+// DEFAULT_LOOK_THEME's look keys so the normal boot restore shows it.
+// `snapshot` returns the live look keys ({key: value}); without it the live
+// look is never touched by an update. Returns true when the library blob changed.
+export function seedDefaultThemes(savesKey, fresh, snapshot) {
     let changed = false;
     try {
-        let seeded = [];
+        const { marker, legacy } = readMarker();
+        let saves = null;
         try {
-            const parsed = JSON.parse(storageGet(DEFAULT_THEMES_SEEDED_KEY) || "[]");
-            if (Array.isArray(parsed)) seeded = parsed.filter((n) => typeof n === "string");
+            const raw = storageGet(savesKey);
+            const obj = raw ? JSON.parse(raw) : {};
+            if (obj && typeof obj === "object" && !Array.isArray(obj)) saves = obj;
         } catch (e) {}
-        const todo = Object.keys(DEFAULT_THEMES).filter((n) => !seeded.includes(n));
-        if (todo.length) {
-            let saves = null;
-            try {
-                const raw = storageGet(savesKey);
-                const obj = raw ? JSON.parse(raw) : {};
-                if (obj && typeof obj === "object" && !Array.isArray(obj)) saves = obj;
-            } catch (e) {}
-            if (saves) {
-                let added = false;
-                for (const n of todo) {
-                    if (Object.hasOwn(saves, n)) continue;
-                    saves[n] = copyTheme(DEFAULT_THEMES[n]);
-                    added = true;
+        if (saves) {
+            const has = (n) => Object.hasOwn(saves, n) && saves[n] && typeof saves[n] === "object";
+            const fpOf = (n) => (has(n) ? settingsFingerprint(saves[n].settings) : null);
+            let markerChanged = false;
+            let libChanged = false;
+            const baselined = new Set();
+            if (legacy) {
+                for (const n of legacy) {
+                    marker[n] = fpOf(n);
+                    baselined.add(n);
                 }
-                if ((!added || storageSet(savesKey, JSON.stringify(saves)))
-                    && storageSet(DEFAULT_THEMES_SEEDED_KEY, JSON.stringify([...seeded, ...todo]))) {
-                    changed = added;
+                markerChanged = true;
+            }
+            const updated = [];
+            for (const n of Object.keys(DEFAULT_THEMES)) {
+                const S = settingsFingerprint(DEFAULT_THEMES[n].settings);
+                if (!Object.hasOwn(marker, n)) {
+                    if (!has(n)) {
+                        saves[n] = copyTheme(DEFAULT_THEMES[n]);
+                        libChanged = true;
+                    }
+                    // an existing theme of that name is the user's, not ours
+                    marker[n] = S;
+                    markerChanged = true;
+                } else if (!baselined.has(n) && marker[n] !== S) {
+                    if (has(n) && marker[n] !== null && fpOf(n) === marker[n]) {
+                        updated.push([n, saves[n].settings]);
+                        saves[n] = copyTheme(DEFAULT_THEMES[n]);
+                        libChanged = true;
+                    }
+                    marker[n] = S;
+                    markerChanged = true;
+                }
+            }
+            if (!libChanged || storageSet(savesKey, JSON.stringify(saves))) {
+                changed = libChanged;
+                if (markerChanged) storageSet(DEFAULT_THEMES_SEEDED_KEY, JSON.stringify(marker));
+                if (changed && snapshot) {
+                    let live = null;
+                    for (const [n, old] of updated) {
+                        live = live || snapshot();
+                        if (!Object.keys(old).length || !Object.keys(old).every((k) => live[k] === old[k])) continue;
+                        const next = DEFAULT_THEMES[n].settings;
+                        for (const k of Object.keys(old)) if (!Object.hasOwn(next, k)) storageRemove(k);
+                        for (const [k, v] of Object.entries(next)) storageSet(k, v);
+                        break;
+                    }
                 }
             }
         }
