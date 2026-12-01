@@ -252,7 +252,8 @@ tui -t apply cozy     # restore it, live
 tui -t delete cozy    # forget it
 ```
 
-This build ships `miku_cozy`, `teto_cozy` and `reze_cozy` as default saved themes. Each is
+This build ships `miku_cozy`, `teto_cozy`, `reze_cozy` and `reze_cozy_alt` (its
+background only appears where the matching local file is installed) as default saved themes. Each is
 added to your library once, on first boot; delete one and it stays deleted,
 and a theme you already saved under that name is never overwritten. An updated
 build refreshes a default theme you haven't changed; edited or deleted ones are
