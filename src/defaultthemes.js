@@ -76,14 +76,16 @@ const DATA = {
             "spotui:shade": "#a9b4e0",
         },
     },
-    // Wallpaper is a local-only file (reze-arc-poster.webm) served from the Spicetify
-    // theme's assets folder, not shipped in this repo: installs without that file
-    // show no background.
+    // Wallpaper is a local-only file (reze-arc-poster.webm), not shipped in this repo:
+    // installs without that file show no background. It must sit at
+    // <Spicetify theme>/assets/videos/reze-arc-poster.webm (Spicetify copies assets/
+    // into the xpui root, so it is served from /videos/) and needs
+    // `spicetify config overwrite_assets 1`.
     reze_cozy_alt: {
         savedAt: 1796169600000,
         settings: {
             "spotui:posters-on": "1",
-            "spotui:wp-url": "https://xpui.app.spotify.com/assets/reze-arc-poster.webm",
+            "spotui:wp-url": "https://xpui.app.spotify.com/videos/reze-arc-poster.webm",
             "spotui:posters-imgs": "[{\"u\":\"https://i.pinimg.com/236x/7b/b9/27/7bb927bc0259e3db18101bfdfd80ccb2.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/2e/a6/6c/2ea66c7d57b1f82a4e9edd385f8c08d9.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/c9/c9/2a/c9c92ad68fd6705dd9cb3bed3fcabd0c.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/be/e9/ea/bee9ea787b20134927feb3c41e3bab82.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/d7/bb/ca/d7bbca77e3ba057ffbc7fea332a3ca20.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/68/53/f2/6853f2b78939f86a91b21228611910c8.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/14/31/df/1431df8366e5e34f4066ac43942d4df0.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/8d/64/11/8d6411b89bae6b1ab31c56e3ec1138f0.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/1f/34/71/1f3471b9611a6297adb2f62780f4497d.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/ca/82/41/ca8241d84c69adf166ef7797b8c6254a.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/74/8c/fc/748cfc521203921fcc48d00fad2455aa.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/91/7c/7c/917c7cd3d0138d580bcc3bda223c007f.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/ff/a8/96/ffa89671365de829cee3c88e8734c06c.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/1b/d0/2a/1bd02aca19adb450ff6502eef60b6602.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/78/d3/5e/78d35efb388250dab0263ec8cfe6a2c2.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/be/f0/3a/bef03a08973f79cc67f9bb78b0954d8b.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/ed/91/a9/ed91a9e4f58a5d61fee6b77e8155b456.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/e6/85/ae/e685aeee9ee7085c5aac7c5936e6ac26.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/2b/10/35/2b1035bc9c9c0113eeb341d304c39e6b.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/c7/e3/4b/c7e34bd7a5683ffd81ebcc082fb2fc7c.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/23/2a/d8/232ad82197a8f10b3b40bb85053419dc.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/2c/52/cf/2c52cf5d4f0164b3d9ec934fb061ea60.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/8c/6e/1d/8c6e1d259def1ea61160a605428829d6.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/78/e6/2f/78e62f739b42c42a6763fcd42eaab0a9.jpg\",\"b\":\"noxloveya/posters\"},{\"u\":\"https://i.pinimg.com/236x/c3/de/4e/c3de4e797924e863de136189f822fef9.jpg\",\"b\":\"noxloveya/posters\"}]",
             "spotui:player-bar-visible": "on",
             "spotui:wp-opacity": "0.15",
